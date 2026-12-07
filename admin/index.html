@@ -61,6 +61,37 @@ h1,h2{line-height:1.25}
 <p id="globalMsg" class="status"></p>
 </div>
 
+<!-- MEDIA MANAGER -->
+<div class="card">
+  <h2>Media Manager</h2>
+  <p class="muted">
+    Upload images, PDFs and videos to your Google Drive.
+    Maximum file size: 8 MB.
+  </p>
+
+  <label>File category</label>
+  <select id="mediaCategory">
+    <option value="profile">Profile</option>
+    <option value="project">Project</option>
+    <option value="experience">Experience</option>
+    <option value="certificate">Certificate</option>
+    <option value="other">Other</option>
+  </select>
+
+  <label>Select file</label>
+  <input
+    id="mediaFile"
+    type="file"
+    accept="image/jpeg,image/png,image/webp,image/gif,application/pdf,video/mp4,video/webm,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+  >
+
+  <button id="mediaUpload">Upload to Google Drive</button>
+  <button id="mediaRefresh" class="secondary">Refresh media</button>
+
+  <p id="mediaMsg" class="status"></p>
+  <div id="mediaList"></div>
+</div>
+
 <!-- PROJECTS -->
 <div class="card">
 <h2>Projects</h2>
