@@ -1,18 +1,591 @@
-a<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Portfolio Admin</title><style>
-:root{color-scheme:dark}body{margin:0;background:#0b1020;color:#f4f7ff;font:16px/1.5 system-ui,sans-serif}.wrap{max-width:850px;margin:35px auto;padding:0 18px}.card{background:#121a2d;border:1px solid #293651;border-radius:16px;padding:22px;margin:16px 0}label{display:block;margin:12px 0 5px;color:#aab5ca}input,textarea{width:100%;box-sizing:border-box;padding:11px;border-radius:9px;border:1px solid #293651;background:#0b1324;color:white;font:inherit}textarea{min-height:100px}button{padding:10px 15px;border:0;border-radius:9px;background:#78e0c2;color:#071a19;font-weight:700;margin:8px 5px 0 0;cursor:pointer}.secondary{background:transparent;color:white;border:1px solid #293651}.hidden{display:none}.muted{color:#aab5ca}.status{color:#78e0c2}a{color:#78e0c2}.entry{border-top:1px solid #293651;padding:12px 0}</style></head><body><main class="wrap"><p><a href="../">← Public portfolio</a></p><h1>Portfolio admin</h1><p class="muted">Sign in with an email link. No password is stored here. Backend setup is required before this page can manage content.</p>
-<section class="card" id="setup"><h2>Connect Supabase (free plan)</h2><p class="muted">Create a Supabase project, run <code>supabase/schema.sql</code>, then paste your Project URL and public anon/publishable key below. Never paste a service-role or secret key.</p><label>Project URL</label><input id="url" placeholder="https://your-project.supabase.co"><label>Public anon / publishable key</label><input id="key" placeholder="Public key"><button id="connect">Connect</button><p id="setupMsg" class="status"></p></section>
-<section class="card hidden" id="login"><h2>Admin sign-in</h2><p>Only <b>devloperabid@gmail.com</b> is authorised.</p><label>Email</label><input id="email" type="email" value="devloperabid@gmail.com"><button id="send">Email me a sign-in link</button><p id="loginMsg" class="status"></p></section>
-<section class="hidden" id="dash"><div class="card"><h2>Dashboard</h2><p id="who" class="status"></p><button id="out" class="secondary">Sign out</button></div><div class="card"><h2>Projects</h2><input id="pid" type="hidden"><label>Title</label><input id="ptitle"><label>Description</label><textarea id="pdesc"></textarea><label>Technologies (comma separated)</label><input id="ptags"><label>Project URL (optional)</label><input id="plink"><label><input id="ppub" type="checkbox" checked style="width:auto"> Publish</label><button id="psave">Save project</button><button id="pclear" class="secondary">Clear</button><div id="plist"></div></div><div class="card"><h2>Posts / updates</h2><input id="postid" type="hidden"><label>Title</label><input id="title"><label>Content</label><textarea id="body"></textarea><label><input id="published" type="checkbox" style="width:auto"> Publish</label><button id="postsave">Save post</button><div id="postlist"></div></div><div class="card"><h2>Visitor comments</h2><p class="muted">New comments are pending until you approve them.</p><div id="comments"></div></div></section><p class="muted">Free-tier services have limits. Keep local backups of your important files.</p></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
-let sb=null;const $=x=>document.getElementById(x),ADMIN='devloperabid@gmail.com';function say(id,s){$(id).textContent=s}function config(){try{return JSON.parse(localStorage.getItem('abidSb')||'{}')}catch{return {}}}
-async function connect(){let u=$('url').value.trim(),k=$('key').value.trim();if(!u||!k)return say('setupMsg','Enter both fields.');sb=supabase.createClient(u,k);localStorage.setItem('abidSb',JSON.stringify({u,k}));$('setup').classList.add('hidden');$('login').classList.remove('hidden');let {data}=await sb.auth.getSession();if(data.session)ready(data.session.user)}
-async function send(){let e=$('email').value.trim().toLowerCase();if(e!==ADMIN)return say('loginMsg','Use the authorised admin email.');let {error}=await sb.auth.signInWithOtp({email:e,options:{emailRedirectTo:location.href}});say('loginMsg',error?error.message:'Sign-in link sent. Open the email link on this device.')}
-async function ready(u){if((u.email||'').toLowerCase()!==ADMIN){await sb.auth.signOut();return say('loginMsg','This email is not authorised.')}$('login').classList.add('hidden');$('dash').classList.remove('hidden');say('who','Signed in as '+u.email);await Promise.all([projects(),posts(),comments()])}
-async function projects(){let {data,error}=await sb.from('projects').select('*').order('created_at',{ascending:false});if(error)return $('plist').textContent=error.message;$('plist').innerHTML='';(data||[]).forEach(p=>{let d=document.createElement('div');d.className='entry';let b=document.createElement('b');b.textContent=p.title;let edit=document.createElement('button');edit.textContent='Edit';edit.className='secondary';edit.onclick=()=>{$('pid').value=p.id;$('ptitle').value=p.title;$('pdesc').value=p.description;$('ptags').value=(p.tags||[]).join(', ');$('plink').value=p.project_url||'';$('ppub').checked=p.is_published};let del=document.createElement('button');del.textContent='Delete';del.onclick=async()=>{if(confirm('Delete this project?')){let r=await sb.from('projects').delete().eq('id',p.id);if(r.error)alert(r.error.message);projects()}};d.append(b,edit,del);$('plist').append(d)})}
-async function saveProject(){let id=$('pid').value,o={title:$('ptitle').value.trim(),description:$('pdesc').value.trim(),tags:$('ptags').value.split(',').map(x=>x.trim()).filter(Boolean),project_url:$('plink').value.trim()||null,is_published:$('ppub').checked};if(!o.title)return alert('Enter a title');let r=id?await sb.from('projects').update(o).eq('id',id):await sb.from('projects').insert(o);if(r.error)alert(r.error.message);else{['pid','ptitle','pdesc','ptags','plink'].forEach(x=>$(x).value='');$('ppub').checked=true;projects()}}
-async function posts(){let {data,error}=await sb.from('posts').select('*').order('created_at',{ascending:false});if(error)return $('postlist').textContent=error.message;$('postlist').innerHTML='';(data||[]).forEach(p=>{let d=document.createElement('div');d.className='entry';let b=document.createElement('b');b.textContent=p.title;let e=document.createElement('button');e.textContent='Edit';e.className='secondary';e.onclick=()=>{$('postid').value=p.id;$('title').value=p.title;$('body').value=p.body;$('published').checked=p.is_published};d.append(b,e);$('postlist').append(d)})}
-async function savePost(){let id=$('postid').value,o={title:$('title').value.trim(),body:$('body').value.trim(),is_published:$('published').checked};if(!o.title||!o.body)return alert('Enter title and content');let r=id?await sb.from('posts').update(o).eq('id',id):await sb.from('posts').insert(o);if(r.error)alert(r.error.message);else{$('postid').value=$('title').value=$('body').value='';$('published').checked=false;posts()}}
-async function comments(){let {data,error}=await sb.from('comments').select('*').order('created_at',{ascending:false});if(error)return $('comments').textContent=error.message;$('comments').innerHTML='';(data||[]).forEach(c=>{let d=document.createElement('div');d.className='entry';let b=document.createElement('b'),p=document.createElement('p');b.textContent=c.name+' — '+c.status;p.textContent=c.message;d.append(b,p);if(c.status!=='approved'){let a=document.createElement('button');a.textContent='Approve';a.onclick=async()=>{let r=await sb.from('comments').update({status:'approved'}).eq('id',c.id);if(r.error)alert(r.error.message);comments()};d.append(a)}let del=document.createElement('button');del.textContent='Delete';del.onclick=async()=>{if(confirm('Delete comment?')){let r=await sb.from('comments').delete().eq('id',c.id);if(r.error)alert(r.error.message);comments()}};d.append(del);$('comments').append(d)})}
-$('connect').onclick=connect;$('send').onclick=send;$('psave').onclick=saveProject;$('pclear').onclick=()=>{['pid','ptitle','pdesc','ptags','plink'].forEach(x=>$(x).value='')};$('postsave').onclick=savePost;$('out').onclick=async()=>{await sb.auth.signOut();location.reload()};(async()=>{let c=config();if(c.u&&c.k){$('url').value=c.u;$('key').value=c.k;sb=supabase.createClient(c.u,c.k);$('setup').classList.add('hidden');$('login').classList.remove('hidden');sb.auth.onAuthStateChange((e,s)=>{if(s?.user)ready(s.user)});let {data}=await sb.auth.getSession();if(data.session)ready(data.session.user)}})();
-</script></body></html>
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portfolio Admin</title>
+
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#0b1020;color:#f4f7ff;font:16px/1.5 system-ui,sans-serif}
+.wrap{max-width:850px;margin:35px auto;padding:0 18px}
+.card{background:#121a2d;border:1px solid #293651;border-radius:16px;padding:22px;margin:16px 0}
+label{display:block;margin:12px 0 5px;color:#aab5ca}
+input,textarea{width:100%;padding:11px;border-radius:9px;border:1px solid #293651;background:#0b1324;color:white;font:inherit}
+textarea{min-height:100px}
+button{padding:10px 15px;border:0;border-radius:9px;background:#78e0c2;color:#071a19;font-weight:700;margin:8px 5px 0 0;cursor:pointer}
+.secondary{background:transparent;color:white;border:1px solid #293651}
+.danger{background:#e56b75;color:#fff}
+.hidden{display:none}
+.muted{color:#aab5ca}
+.status{color:#78e0c2}
+.error{color:#ff8585}
+a{color:#78e0c2}
+.entry{border-top:1px solid #293651;padding:14px 0}
+.entry p{white-space:pre-wrap;overflow-wrap:anywhere}
+.badge{display:inline-block;padding:3px 9px;border-radius:20px;background:#263650;color:#b8d8ff;font-size:12px}
+.actions{margin-top:8px}
+h1,h2{line-height:1.25}
+</style>
+</head>
+
+<body>
+<main class="wrap">
+
+<p><a href="../">← Public portfolio</a></p>
+<h1>Portfolio Admin</h1>
+<p class="muted">Manage your portfolio projects, blog posts and visitor comments.</p>
+
+<!-- LOGIN -->
+<section class="card" id="login">
+<h2>Admin sign-in</h2>
+<p class="muted">Sign in using your Cloudflare admin password.</p>
+
+<label>Admin password</label>
+<input id="password" type="password" placeholder="Enter admin password" autocomplete="current-password">
+
+<button id="loginBtn">Sign in</button>
+<p id="loginMsg" class="status"></p>
+</section>
+
+<!-- DASHBOARD -->
+<section id="dash" class="hidden">
+
+<div class="card">
+<h2>Dashboard</h2>
+<p id="who" class="status">Connected</p>
+<button id="refresh" class="secondary">Refresh data</button>
+<button id="out" class="secondary">Sign out</button>
+<p id="globalMsg" class="status"></p>
+</div>
+
+<!-- PROJECTS -->
+<div class="card">
+<h2>Projects</h2>
+
+<input id="pid" type="hidden">
+
+<label>Project title</label>
+<input id="ptitle" placeholder="Project title">
+
+<label>Description</label>
+<textarea id="pdesc" placeholder="Project description"></textarea>
+
+<label>Technologies (comma separated)</label>
+<input id="ptags" placeholder="Flutter, Firebase, Dart">
+
+<label>Image URL (optional)</label>
+<input id="pimage" placeholder="https://example.com/image.png">
+
+<label>Project URL (optional)</label>
+<input id="plink" placeholder="https://example.com">
+
+<label>
+<input id="ppub" type="checkbox" checked style="width:auto">
+Publish project
+</label>
+
+<button id="psave">Save project</button>
+<button id="pclear" class="secondary">Clear</button>
+
+<p id="projectMsg" class="status"></p>
+<div id="plist"></div>
+</div>
+
+<!-- POSTS -->
+<div class="card">
+<h2>Posts / Updates</h2>
+
+<input id="postid" type="hidden">
+
+<label>Post title</label>
+<input id="title" placeholder="Post title">
+
+<label>Content</label>
+<textarea id="postContent" placeholder="Write your post..."></textarea>
+
+<label>
+<input id="published" type="checkbox" style="width:auto">
+Publish post
+</label>
+
+<button id="postsave">Save post</button>
+<button id="postclear" class="secondary">Clear</button>
+
+<p id="postMsg" class="status"></p>
+<div id="postlist"></div>
+</div>
+
+<!-- COMMENTS -->
+<div class="card">
+<h2>Visitor Comments</h2>
+<p class="muted">Review comments and approve or reject them.</p>
+
+<p id="commentMsg" class="status"></p>
+<div id="comments"></div>
+</div>
+
+</section>
+
+<p class="muted">Portfolio administration powered by Cloudflare Workers and D1.</p>
+
+</main>
+
+<script>
+const API = "https://abid-portfolio-api.abidjamkhane8.workers.dev";
+
+const $ = id => document.getElementById(id);
+
+let token = sessionStorage.getItem("portfolio_admin_token") || "";
+
+function say(id, message, error = false) {
+  $(id).textContent = message;
+  $(id).className = error ? "error" : "status";
+}
+
+async function api(path, options = {}) {
+  const headers = {
+    "Content-Type": "application/json",
+    ...(token ? { Authorization: "Bearer " + token } : {}),
+    ...(options.headers || {})
+  };
+
+  const response = await fetch(API + path, {
+    ...options,
+    headers
+  });
+
+  const result = await response.json().catch(() => ({
+    ok: false,
+    error: "Invalid server response."
+  }));
+
+  if (!response.ok || result.ok === false) {
+    if (response.status === 401) {
+      logout(false);
+      throw new Error("Your session expired. Please sign in again.");
+    }
+
+    throw new Error(result.error || "Request failed.");
+  }
+
+  return result;
+}
+
+function showDashboard() {
+  $("login").classList.add("hidden");
+  $("dash").classList.remove("hidden");
+  $("who").textContent = "Signed in successfully";
+}
+
+function logout(reload = true) {
+  token = "";
+  sessionStorage.removeItem("portfolio_admin_token");
+
+  $("dash").classList.add("hidden");
+  $("login").classList.remove("hidden");
+  $("password").value = "";
+
+  if (reload) {
+    say("loginMsg", "You have signed out.");
+  }
+}
+
+async function login() {
+  const password = $("password").value;
+
+  if (!password) {
+    return say("loginMsg", "Enter your admin password.", true);
+  }
+
+  $("loginBtn").disabled = true;
+  say("loginMsg", "Signing in...");
+
+  try {
+    const result = await fetch(API + "/api/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password })
+    });
+
+    const data = await result.json();
+
+    if (!result.ok || !data.ok) {
+      throw new Error(data.error || "Login failed.");
+    }
+
+    token = data.token;
+    sessionStorage.setItem("portfolio_admin_token", token);
+
+    $("password").value = "";
+    say("loginMsg", "Login successful.");
+
+    showDashboard();
+    await refreshAll();
+
+  } catch (error) {
+    say("loginMsg", error.message, true);
+  } finally {
+    $("loginBtn").disabled = false;
+  }
+}
+
+function clearProject() {
+  ["pid","ptitle","pdesc","ptags","pimage","plink"]
+    .forEach(id => $(id).value = "");
+
+  $("ppub").checked = true;
+  say("projectMsg", "");
+}
+
+function clearPost() {
+  ["postid","title","postContent"]
+    .forEach(id => $(id).value = "");
+
+  $("published").checked = false;
+  say("postMsg", "");
+}
+
+function makeEntry(container, title, details) {
+  const div = document.createElement("div");
+  div.className = "entry";
+
+  const heading = document.createElement("b");
+  heading.textContent = title;
+
+  div.appendChild(heading);
+
+  if (details) {
+    const paragraph = document.createElement("p");
+    paragraph.textContent = details;
+    div.appendChild(paragraph);
+  }
+
+  container.appendChild(div);
+  return div;
+}
+
+function makeButton(parent, label, action, style = "secondary") {
+  const button = document.createElement("button");
+  button.textContent = label;
+  button.className = style;
+  button.onclick = action;
+  parent.appendChild(button);
+  return button;
+}
+
+// PROJECTS
+
+async function projects() {
+  const container = $("plist");
+  container.textContent = "Loading projects...";
+
+  try {
+    const result = await api("/api/admin/projects");
+
+    container.replaceChildren();
+
+    (result.items || []).forEach(project => {
+      const div = makeEntry(
+        container,
+        project.title,
+        project.description || "No description"
+      );
+
+      const info = document.createElement("p");
+      info.className = "muted";
+      info.textContent =
+        "Status: " + (project.published ? "Published" : "Draft");
+
+      div.appendChild(info);
+
+      makeButton(div, "Edit", () => {
+        $("pid").value = project.id;
+        $("ptitle").value = project.title || "";
+        $("pdesc").value = project.description || "";
+        $("ptags").value = project.technologies || "";
+        $("pimage").value = project.image_url || "";
+        $("plink").value = project.project_url || "";
+        $("ppub").checked = !!project.published;
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      makeButton(div, "Delete", async () => {
+        if (!confirm("Delete this project?")) return;
+
+        try {
+          await api("/api/admin/projects/" + encodeURIComponent(project.id), {
+            method: "DELETE"
+          });
+
+          say("projectMsg", "Project deleted.");
+          await projects();
+
+        } catch (error) {
+          say("projectMsg", error.message, true);
+        }
+      }, "danger");
+    });
+
+    if (!result.items?.length) {
+      container.textContent = "No projects found.";
+    }
+
+  } catch (error) {
+    container.textContent = error.message;
+  }
+}
+
+async function saveProject() {
+  const id = $("pid").value;
+
+  const project = {
+    title: $("ptitle").value.trim(),
+    description: $("pdesc").value.trim(),
+    technologies: $("ptags").value.trim(),
+    image_url: $("pimage").value.trim(),
+    project_url: $("plink").value.trim(),
+    published: $("ppub").checked
+  };
+
+  if (!project.title) {
+    return say("projectMsg", "Enter a project title.", true);
+  }
+
+  try {
+    if (id) {
+      await api("/api/admin/projects/" + encodeURIComponent(id), {
+        method: "PUT",
+        body: JSON.stringify(project)
+      });
+    } else {
+      await api("/api/admin/projects", {
+        method: "POST",
+        body: JSON.stringify(project)
+      });
+    }
+
+    clearProject();
+    say("projectMsg", "Project saved successfully.");
+    await projects();
+
+  } catch (error) {
+    say("projectMsg", error.message, true);
+  }
+}
+
+// POSTS
+
+async function posts() {
+  const container = $("postlist");
+  container.textContent = "Loading posts...";
+
+  try {
+    const result = await api("/api/admin/posts");
+
+    container.replaceChildren();
+
+    (result.items || []).forEach(post => {
+      const div = makeEntry(
+        container,
+        post.title,
+        post.content || "No content"
+      );
+
+      const info = document.createElement("p");
+      info.className = "muted";
+      info.textContent = "Status: " + post.status;
+
+      div.appendChild(info);
+
+      makeButton(div, "Edit", () => {
+        $("postid").value = post.id;
+        $("title").value = post.title || "";
+        $("postContent").value = post.content || "";
+        $("published").checked = post.status === "published";
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      makeButton(div, "Delete", async () => {
+        if (!confirm("Delete this post?")) return;
+
+        try {
+          await api("/api/admin/posts/" + encodeURIComponent(post.id), {
+            method: "DELETE"
+          });
+
+          say("postMsg", "Post deleted.");
+          await posts();
+
+        } catch (error) {
+          say("postMsg", error.message, true);
+        }
+      }, "danger");
+    });
+
+    if (!result.items?.length) {
+      container.textContent = "No posts found.";
+    }
+
+  } catch (error) {
+    container.textContent = error.message;
+  }
+}
+
+async function savePost() {
+  const id = $("postid").value;
+
+  const post = {
+    title: $("title").value.trim(),
+    content: $("postContent").value.trim(),
+    status: $("published").checked ? "published" : "draft"
+  };
+
+  if (!post.title || !post.content) {
+    return say("postMsg", "Enter title and content.", true);
+  }
+
+  try {
+    if (id) {
+      await api("/api/admin/posts/" + encodeURIComponent(id), {
+        method: "PUT",
+        body: JSON.stringify(post)
+      });
+    } else {
+      await api("/api/admin/posts", {
+        method: "POST",
+        body: JSON.stringify(post)
+      });
+    }
+
+    clearPost();
+    say("postMsg", "Post saved successfully.");
+    await posts();
+
+  } catch (error) {
+    say("postMsg", error.message, true);
+  }
+}
+
+// COMMENTS
+
+async function comments() {
+  const container = $("comments");
+  container.textContent = "Loading comments...";
+
+  try {
+    const result = await api("/api/admin/comments");
+
+    container.replaceChildren();
+
+    (result.items || []).forEach(comment => {
+      const div = makeEntry(
+        container,
+        comment.name + " — " + comment.status,
+        comment.message
+      );
+
+      if (comment.email) {
+        const email = document.createElement("p");
+        email.className = "muted";
+        email.textContent = comment.email;
+        div.appendChild(email);
+      }
+
+      if (comment.status !== "approved") {
+        makeButton(div, "Approve", async () => {
+          await updateComment(comment.id, "approved");
+        });
+      }
+
+      if (comment.status !== "rejected") {
+        makeButton(div, "Reject", async () => {
+          await updateComment(comment.id, "rejected");
+        }, "danger");
+      }
+
+      if (comment.status !== "pending") {
+        makeButton(div, "Mark pending", async () => {
+          await updateComment(comment.id, "pending");
+        });
+      }
+    });
+
+    if (!result.items?.length) {
+      container.textContent = "No comments found.";
+    }
+
+  } catch (error) {
+    container.textContent = error.message;
+  }
+}
+
+async function updateComment(id, status) {
+  try {
+    await api("/api/admin/comments/" + encodeURIComponent(id), {
+      method: "PATCH",
+      body: JSON.stringify({ status })
+    });
+
+    say("commentMsg", "Comment status updated.");
+    await comments();
+
+  } catch (error) {
+    say("commentMsg", error.message, true);
+  }
+}
+
+// REFRESH ALL
+
+async function refreshAll() {
+  say("globalMsg", "Refreshing dashboard...");
+
+  await Promise.all([
+    projects(),
+    posts(),
+    comments()
+  ]);
+
+  say("globalMsg", "Dashboard refreshed.");
+}
+
+// EVENTS
+
+$("loginBtn").onclick = login;
+
+$("password").addEventListener("keydown", event => {
+  if (event.key === "Enter") login();
+});
+
+$("psave").onclick = saveProject;
+$("pclear").onclick = clearProject;
+
+$("postsave").onclick = savePost;
+$("postclear").onclick = clearPost;
+
+$("refresh").onclick = refreshAll;
+$("out").onclick = () => logout();
+
+// RESTORE SESSION
+
+(async function init() {
+  if (!token) return;
+
+  try {
+    await api("/api/health");
+    showDashboard();
+    await refreshAll();
+
+  } catch (error) {
+    logout(false);
+    say("loginMsg", "Please sign in again.", true);
+  }
+})();
+</script>
+
+</body>
+</html>
