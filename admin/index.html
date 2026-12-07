@@ -579,6 +579,7 @@ async function refreshAll() {
     projects(),
     posts(),
     comments()
+    media()
   ]);
 
   say("globalMsg", "Dashboard refreshed.");
@@ -616,6 +617,104 @@ $("out").onclick = () => logout();
     say("loginMsg", "Please sign in again.", true);
   }
 })();
+
+  // MEDIA MANAGER
+
+function formatFileSize(bytes) {
+  if (bytes < 1024) return bytes + " B";
+  if (bytes < 1024 * 1024) {
+    return (bytes / 1024).toFixed(1) + " KB";
+  }
+  return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+}
+
+async function media() {
+  const container = $("mediaList");
+  container.textContent = "Loading media...";
+
+  try {
+    const result = await api("/api/admin/media");
+
+    container.replaceChildren();
+
+    (result.items || []).forEach(item => {
+      const div = makeEntry(
+        container,
+        item.file_name,
+        item.category + " · " +
+        formatFileSize(item.file_size || 0)
+      );
+
+      const status = document.createElement("p");
+      status.className = "muted";
+      status.textContent = item.published
+        ? "Published"
+        : "Private";
+      div.appendChild(status);
+    });
+
+    if (!result.items?.length) {
+      container.textContent = "No uploaded files yet.";
+    }
+  } catch (error) {
+    container.textContent = error.message;
+  }
+}
+
+async function uploadMedia() {
+  const file = $("mediaFile").files[0];
+
+  if (!file) {
+    return say("mediaMsg", "Please select a file.", true);
+  }
+
+  if (file.size > 8 * 1024 * 1024) {
+    return say("mediaMsg", "Maximum file size is 8 MB.", true);
+  }
+
+  const button = $("mediaUpload");
+  button.disabled = true;
+  say("mediaMsg", "Uploading to Google Drive...");
+
+  try {
+    const base64 = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+
+      reader.onload = () => {
+        const data = String(reader.result);
+        resolve(data.split(",")[1]);
+      };
+
+      reader.onerror = () => reject(
+        new Error("Could not read the selected file.")
+      );
+
+      reader.readAsDataURL(file);
+    });
+
+    await api("/api/admin/media", {
+      method: "POST",
+      body: JSON.stringify({
+        fileName: file.name,
+        mimeType: file.type,
+        category: $("mediaCategory").value,
+        base64
+      })
+    });
+
+    $("mediaFile").value = "";
+    say("mediaMsg", "File uploaded successfully.");
+    await media();
+
+  } catch (error) {
+    say("mediaMsg", error.message, true);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+$("mediaUpload").onclick = uploadMedia;
+$("mediaRefresh").onclick = media;
 </script>
 
 </body>
