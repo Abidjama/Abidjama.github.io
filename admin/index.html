@@ -199,7 +199,11 @@ async function api(path, options = {}) {
       throw new Error("Your session expired. Please sign in again.");
     }
 
-    throw new Error(result.error || "Request failed.");
+    throw new Error(
+  [result.error, result.details]
+    .filter(Boolean)
+    .join(" — ") || "Request failed."
+);
   }
 
   return result;
