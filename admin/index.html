@@ -638,6 +638,7 @@ function formatFileSize(bytes) {
   return (bytes / (1024 * 1024)).toFixed(2) + " MB";
 }
 
+
 async function media() {
   const container = $("mediaList");
   container.textContent = "Loading media...";
@@ -657,10 +658,34 @@ async function media() {
 
       const status = document.createElement("p");
       status.className = "muted";
-      status.textContent = item.published
-        ? "Published"
-        : "Private";
+      status.textContent = item.published ? "Published" : "Private";
       div.appendChild(status);
+
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = item.published ? "Unpublish" : "Publish";
+
+      button.addEventListener("click", async () => {
+        button.disabled = true;
+        button.textContent = "Updating...";
+
+        try {
+          await api(`/api/admin/media/${encodeURIComponent(item.id)}`, {
+            method: "PATCH",
+            body: JSON.stringify({
+              published: !item.published
+            })
+          });
+
+          await media();
+        } catch (error) {
+          alert(error.message);
+          button.disabled = false;
+          button.textContent = item.published ? "Unpublish" : "Publish";
+        }
+      });
+
+      div.appendChild(button);
     });
 
     if (!result.items?.length) {
@@ -670,6 +695,7 @@ async function media() {
     container.textContent = error.message;
   }
 }
+
 
 async function uploadMedia() {
   const file = $("mediaFile").files[0];
