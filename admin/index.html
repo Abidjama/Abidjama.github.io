@@ -247,6 +247,10 @@ async function login() {
       throw new Error(data.error || "Login failed.");
     }
 
+    if (typeof data.token !== "string" || !data.token) {
+      throw new Error("Login succeeded but the server did not return a valid session token.");
+    }
+
     token = data.token;
     sessionStorage.setItem("portfolio_admin_token", token);
 
@@ -608,13 +612,15 @@ $("out").onclick = () => logout();
   if (!token) return;
 
   try {
-    await api("/api/health");
+    // Use a protected endpoint to verify the saved admin session.
+    // /api/health is public and cannot validate an admin token.
+    await api("/api/admin/media");
     showDashboard();
     await refreshAll();
 
   } catch (error) {
     logout(false);
-    say("loginMsg", "Please sign in again.", true);
+    say("loginMsg", "Your saved session is no longer valid. Please sign in again.", true);
   }
 })();
 
