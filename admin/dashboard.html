@@ -283,7 +283,7 @@ hr,.divider{border-color:#342824!important}
           <p>Attach images, videos, PDFs, Word documents, Excel files or other presentation assets to your post.</p>
           <input class="filepick" id="postFiles" type="file" multiple accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.csv,.ppt,.pptx,.txt">
           <div class="filechips" id="postFileList"><span class="filehint">No files selected yet.</span></div>
-          <div class="filehint">File selection preview only in this dashboard mock-up. Persistent post attachments require backend support.</div>
+          <div class="filehint">Selection preview only. The current Worker does not yet save post-to-media attachment relationships.</div>
         </div>
         <div class="checkrow"><input id="published" type="checkbox"><label for="published">Publish this post</label></div>
         <div class="toolbar"><button id="postsave" class="btn primary">Save post</button><button id="postclear" class="btn ghost">Clear form</button></div><p id="postMsg" class="status"></p>
@@ -294,11 +294,10 @@ hr,.divider{border-color:#342824!important}
     <section class="page" id="page-media">
       <div class="pagehead"><div><h1>Media library</h1><p class="subtitle">A central place for portfolio assets stored in your Google Drive.</p></div><span class="badge">Google Drive connected</span></div>
       <div class="grid two">
-        <div class="card"><div class="sectionhead"><div><h2>Upload new media</h2><p>Private by default. Publish controls can be added without changing storage.</p></div></div>
-          <label>Media title</label><input id="mediaTitle" type="text" placeholder="e.g. Portfolio hero image">
-          <label>Description</label><textarea id="mediaDescription" rows="3" placeholder="Describe this file and where it is used in your portfolio..."></textarea>
+        <div class="card"><div class="sectionhead"><div><h2>Upload new media</h2><p>Uploads are private by default. You can publish or make each file private after upload.</p></div></div>
+          <p class="muted" style="font-size:12px">The current Worker stores the original file name, MIME type, size, category and Drive links. Separate media title/description fields are not supported by the current API.</p>
           <label>File category</label><select id="mediaCategory"><option value="profile">Profile</option><option value="project">Project</option><option value="experience">Experience</option><option value="certificate">Certificate</option><option value="other">Other</option></select>
-          <label>Select file · maximum 8 MB</label><div class="dropzone"><input id="mediaFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,application/pdf,text/plain,.doc,.docx,.xls,.xlsx,.csv,.ppt,.pptx"></div>
+          <label>Select file · maximum 8 MB</label><div class="dropzone"><input id="mediaFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,application/pdf,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></div>
           <div class="toolbar" style="margin-top:14px"><button id="mediaUpload" class="btn primary">↑ Upload to Google Drive</button><button id="mediaRefresh" class="btn ghost">↻ Refresh</button></div><p id="mediaMsg" class="status"></p>
         </div>
         <div class="card"><h2>Storage notes</h2><p class="muted" style="font-size:12px">Files are uploaded through your Cloudflare Worker to the Apps Script storage bridge and saved in your Google Drive folder.</p><div class="divider"></div><div class="mediaitem"><div><strong>Images</strong><small>JPEG, PNG, WEBP, GIF</small></div><span class="badge">Supported</span></div><div class="mediaitem"><div><strong>Documents</strong><small>PDF, TXT, DOCX</small></div><span class="badge">Supported</span></div><div class="mediaitem"><div><strong>Videos</strong><small>MP4, WEBM</small></div><span class="badge">Supported</span></div><p class="muted" style="font-size:11px">The current upload endpoint enforces an 8 MB maximum per file.</p></div>
@@ -332,7 +331,7 @@ hr,.divider{border-color:#342824!important}
     <section class="page" id="page-skills"><div class="pagehead"><div><h1>Skills</h1><p class="subtitle">Organise technical and professional capabilities.</p></div><span class="badge">Planned module</span></div><div class="card"><h2>Skills management</h2><p class="muted">This module awaits a dedicated skills endpoint. No fake save controls are provided.</p></div></section>
     <section class="page" id="page-contact"><div class="pagehead"><div><h1>Contact</h1><p class="subtitle">Manage contact details and social destinations.</p></div><span class="badge">Planned module</span></div><div class="card"><h2>Contact management</h2><p class="muted">Contact and social-link editing needs a dedicated backend endpoint before changes can safely be saved.</p></div></section>
     <section class="page" id="page-analytics"><div class="pagehead"><div><h1>Analytics</h1><p class="subtitle">Understand how visitors discover and explore your portfolio.</p></div><span class="badge">Backend required</span></div><div class="card"><h2>Visitor analytics</h2><p class="muted">The current Worker endpoints do not yet provide page-view tracking or analytics summaries. This area is reserved for real visitor counts, unique visitors, date filters and popular sections once tracking is added.</p></div></section>
-    <section class="page" id="page-settings"><div class="pagehead"><div><h1>Settings</h1><p class="subtitle">Workspace and connection information.</p></div><span class="badge">System</span></div><div class="card"><h2>Connected services</h2><div class="mediaitem"><div><strong>Cloudflare Worker</strong><small>abid-portfolio-api</small></div><span class="badge">Configured</span></div><div class="mediaitem"><div><strong>D1 database</strong><small>Portfolio content database</small></div><span class="badge">Connected</span></div><div class="mediaitem"><div><strong>Google Drive</strong><small>Apps Script storage bridge</small></div><span class="badge">Connected</span></div><p class="muted" style="font-size:11px">Do not place passwords, tokens or secret values in this page.</p></div></section>
+    <section class="page" id="page-settings"><div class="pagehead"><div><h1>Settings</h1><p class="subtitle">Workspace and connection information.</p></div><span class="badge">System</span></div><div class="card"><h2>Connected services</h2><div class="mediaitem"><div><strong>Cloudflare Worker</strong><small>abid-portfolio-api</small></div><span class="badge">Configured</span></div><div class="mediaitem"><div><strong>D1 database</strong><small>Portfolio content database</small></div><span class="badge">Connected</span></div><div class="mediaitem"><div><strong>Google Drive</strong><small>Apps Script storage bridge · upload and visibility</small></div><span class="badge">Connected</span></div><div class="divider"></div><h3>API coverage</h3><p class="muted" style="font-size:12px">Connected: Projects (create, list, edit, delete), Posts (create, list, edit, delete), Comments (list and moderate), Media (upload, list, publish/private). Not yet exposed by the supplied Worker: About, Experience, Certificates, Skills, Contact, visitor analytics and media-to-project/post attachment linking.</p><p class="muted" style="font-size:11px">Do not place passwords, tokens or secret values in this page.</p></div></section>
   </section>
   <div class="footer">AJ designx · Private portfolio administration</div>
 </main>
@@ -505,8 +504,20 @@ async function media() {
       const row=document.createElement("div");row.className="mediaitem";
       const left=document.createElement("div"),b=document.createElement("strong"),small=document.createElement("small");
       b.textContent=item.file_name;small.textContent=(item.category||"other")+" · "+formatFileSize(item.file_size||0);left.append(b,small);
+      const controls=document.createElement("div");controls.className="toolbar";
       const right=document.createElement("span");right.className="badge";right.textContent=item.published?"Published":"Private";
-      row.append(left,right);c.appendChild(row);
+      const visibility=makeButton(controls,item.published?"Make private":"Publish",async()=>{
+        visibility.disabled=true;
+        try{
+          await api("/api/admin/media/"+encodeURIComponent(item.id),{
+            method:"PATCH",
+            body:JSON.stringify({published:!Boolean(item.published)})
+          });
+          say("mediaMsg",item.published?"Media is now private.":"Media published successfully.");
+          await media();
+        }catch(e){say("mediaMsg",e.message,true);visibility.disabled=false;}
+      },item.published?"ghost":"primary");
+      row.append(left,controls);controls.prepend(right);c.appendChild(row);
     });
     if(!items.length)c.innerHTML='<div class="empty">No uploaded files yet.</div>';
   }catch(e){c.textContent=e.message;}
@@ -515,14 +526,20 @@ async function uploadMedia() {
   const file=$("mediaFile").files[0];
   if(!file)return say("mediaMsg","Please select a file.",true);
   if(file.size>8*1024*1024)return say("mediaMsg","Maximum file size is 8 MB.",true);
+  const allowedTypes = [
+    "image/jpeg","image/png","image/webp","image/gif",
+    "application/pdf","video/mp4","video/webm","text/plain",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+  ];
+  if(!allowedTypes.includes(file.type))return say("mediaMsg","This file type is not accepted by the current Worker API.",true);
   const button=$("mediaUpload");button.disabled=true;say("mediaMsg","Uploading to Google Drive...");
   try{
     const base64=await new Promise((resolve,reject)=>{
       const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(",")[1]);
       reader.onerror=()=>reject(new Error("Could not read the selected file."));reader.readAsDataURL(file);
     });
-    await api("/api/admin/media",{method:"POST",body:JSON.stringify({fileName:file.name,title:$("mediaTitle").value.trim(),description:$("mediaDescription").value.trim(),mimeType:file.type,category:$("mediaCategory").value,base64})});
-    $("mediaFile").value="";$("mediaTitle").value="";$("mediaDescription").value="";
+    await api("/api/admin/media",{method:"POST",body:JSON.stringify({fileName:file.name,mimeType:file.type,category:$("mediaCategory").value,base64})});
+    $("mediaFile").value="";
     say("mediaMsg","File uploaded successfully.");await media();
   }catch(e){say("mediaMsg",e.message,true);}finally{button.disabled=false;}
 }
