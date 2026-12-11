@@ -1,652 +1,589 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AJ designx — Admin Dashboard</title><style>
-:root{color-scheme:dark}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090d18">
+<title>AJ designx — Admin Studio</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+:root{color-scheme:dark;--bg:#080c16;--panel:#101725;--panel2:#141f30;--line:#263348;--text:#edf3ff;--muted:#8d9bb1;--mint:#79e3c4;--mint2:#b3f5df;--blue:#82aaff;--red:#ff7c8a;--amber:#f4c879;--shadow:0 18px 55px #0005}
 *{box-sizing:border-box}
-body{margin:0;background:#0b1020;color:#f4f7ff;font:16px/1.5 system-ui,sans-serif}
-.wrap{max-width:850px;margin:35px auto;padding:0 18px}
-.card{background:#121a2d;border:1px solid #293651;border-radius:16px;padding:22px;margin:16px 0}
-label{display:block;margin:12px 0 5px;color:#aab5ca}
-input,textarea{width:100%;padding:11px;border-radius:9px;border:1px solid #293651;background:#0b1324;color:white;font:inherit}
-textarea{min-height:100px}
-button{padding:10px 15px;border:0;border-radius:9px;background:#78e0c2;color:#071a19;font-weight:700;margin:8px 5px 0 0;cursor:pointer}
-.secondary{background:transparent;color:white;border:1px solid #293651}
-.danger{background:#e56b75;color:#fff}
-.hidden{display:none}
-.muted{color:#aab5ca}
-.status{color:#78e0c2}
-.error{color:#ff8585}
-a{color:#78e0c2}
-.entry{border-top:1px solid #293651;padding:14px 0}
-.entry p{white-space:pre-wrap;overflow-wrap:anywhere}
-.badge{display:inline-block;padding:3px 9px;border-radius:20px;background:#263650;color:#b8d8ff;font-size:12px}
-.actions{margin-top:8px}
-h1,h2{line-height:1.25}
-</style></head><body><main class="wrap"><p><a href="../">← Public portfolio</a></p><h1>AJ designx Admin Dashboard</h1><section id="dash" class="hidden">
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(ellipse at 15% -10%,#183044 0,transparent 36%),radial-gradient(ellipse at 95% 5%,#242047 0,transparent 27%),var(--bg);color:var(--text);font:15px/1.55 'DM Sans',system-ui,sans-serif;min-height:100vh}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+a{color:var(--mint);text-decoration:none}
+a:hover{text-decoration:underline}
+.shell{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
+.sidebar{position:sticky;top:0;height:100vh;padding:25px 17px;border-right:1px solid #263348aa;background:#0b111ddf;backdrop-filter:blur(18px);display:flex;flex-direction:column;z-index:5}
+.brand{display:flex;align-items:center;gap:11px;padding:3px 9px 28px}
+.brandmark{width:39px;height:39px;border-radius:13px;background:linear-gradient(135deg,#a6f4d9,#53b99d);color:#071a17;display:grid;place-items:center;font:800 15px Manrope;box-shadow:0 7px 24px #68d8b333}
+.brand strong{display:block;font:800 15px Manrope;letter-spacing:.03em}.brand small{color:var(--muted);font-size:11px;letter-spacing:.13em;text-transform:uppercase}
+.navlabel{padding:15px 11px 8px;color:#64738a;font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+.nav{display:grid;gap:5px}
+.nav button{display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px;border:1px solid transparent;border-radius:11px;background:transparent;color:#aab7ca;text-align:left;font-size:13px;font-weight:600;transition:.2s}
+.nav button:hover{background:#ffffff08;color:white}.nav button.active{background:linear-gradient(100deg,#79e3c41b,#79e3c408);border-color:#79e3c43b;color:var(--mint)}
+.nav .ico{width:19px;text-align:center;font-size:16px}
+.sidebottom{margin-top:auto;border-top:1px solid var(--line);padding:17px 8px 0}
+.profilemini{display:flex;align-items:center;gap:10px}.avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#25364a;color:var(--mint);font-weight:800}.profilemini b{display:block;font-size:12px}.profilemini small{color:var(--muted);font-size:11px}
+.main{min-width:0;padding:28px clamp(18px,4vw,54px) 60px;max-width:1600px;width:100%;margin:auto}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:32px}
+.crumb{font-size:12px;color:var(--muted)}.crumb b{color:#dce6f6;font-weight:600}
+.topactions{display:flex;align-items:center;gap:10px}.livepill{border:1px solid #79e3c43b;color:var(--mint);background:#79e3c410;border-radius:30px;padding:7px 11px;font-size:11px;font-weight:700}
+h1,h2,h3,p{margin-top:0}h1{font:800 clamp(25px,3vw,34px)/1.2 Manrope;letter-spacing:-.04em;margin-bottom:8px}h2{font:700 17px Manrope;letter-spacing:-.02em;margin-bottom:5px}h3{font:700 14px Manrope;margin-bottom:6px}
+.subtitle{color:var(--muted);margin:0;font-size:13px}
+.page{display:none;animation:fade .25s ease}.page.active{display:block}@keyframes fade{from{opacity:.35;transform:translateY(5px)}to{opacity:1;transform:none}}
+.pagehead{display:flex;justify-content:space-between;align-items:flex-end;gap:15px;margin-bottom:25px}
+.grid{display:grid;gap:16px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin:23px 0}
+.card{background:linear-gradient(145deg,#141e2eeb,#0f1725f2);border:1px solid var(--line);border-radius:17px;padding:20px;box-shadow:var(--shadow);min-width:0}
+.stat{position:relative;overflow:hidden}.stat:after{content:"";position:absolute;width:90px;height:90px;border-radius:50%;right:-30px;top:-35px;background:#79e3c40c}
+.statlabel{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.06em;text-transform:uppercase}.statvalue{font:800 29px Manrope;margin:9px 0 2px}.statnote{font-size:11px;color:var(--mint)}
+.two{grid-template-columns:1.25fr .75fr}.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sectionhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}
+.sectionhead p{margin:0;color:var(--muted);font-size:12px}
+label{display:block;margin:14px 0 6px;color:#aebbd0;font-size:12px;font-weight:600}
+input:not([type=checkbox]):not([type=file]),textarea,select{width:100%;padding:11px 13px;border-radius:10px;border:1px solid #304057;background:#0a1220;color:#f4f7ff;outline:none;transition:.2s}
+input:focus,textarea:focus,select:focus{border-color:#79e3c4;box-shadow:0 0 0 3px #79e3c419}
+textarea{min-height:112px;resize:vertical}input::placeholder,textarea::placeholder{color:#64738a}
+input[type=checkbox]{accent-color:#79e3c4;width:16px;height:16px;vertical-align:middle}
+.checkrow{display:flex;align-items:center;gap:9px;margin:15px 0;color:#b9c6d9;font-size:12px}.checkrow label{margin:0}
+.btn{border:1px solid transparent;border-radius:10px;padding:10px 14px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.18s}
+.btn.primary{background:linear-gradient(135deg,#9af0d4,#65c9ab);color:#071b17;box-shadow:0 6px 20px #65c9ab20}.btn.primary:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.btn.ghost{background:#ffffff06;border-color:#34435a;color:#d7e2f2}.btn.ghost:hover{background:#ffffff10}
+.btn.danger{background:#ff7c8a18;border-color:#ff7c8a55;color:#ff9ba5}
+.btn:disabled{opacity:.55;cursor:wait;transform:none}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap}
+.status{color:var(--mint);font-size:12px;margin:12px 0 0;min-height:18px}.error{color:var(--red);font-size:12px;margin:12px 0 0;min-height:18px}.muted{color:var(--muted)}
+.entry{border-top:1px solid #29384d;padding:15px 0}.entry:first-child{border-top:0}.entry p{white-space:pre-wrap;overflow-wrap:anywhere;margin:7px 0;color:#aab8cc;font-size:13px}
+.badge{display:inline-flex;align-items:center;border:1px solid #7891b333;border-radius:30px;padding:4px 9px;background:#7891b314;color:#bcd0ed;font-size:10px;font-weight:700}
+.empty{padding:24px;text-align:center;color:#7f8da3;border:1px dashed #334158;border-radius:12px;font-size:12px}
+.hero{padding:27px;background:linear-gradient(115deg,#142c31,#151d31 58%,#252044);border-color:#4a6a69}
+.hero .eyebrow{font-size:10px;color:var(--mint);font-weight:800;letter-spacing:.18em;text-transform:uppercase}.hero h1{margin:10px 0}.hero p{max-width:620px;color:#aebed0;font-size:13px}
+.dropzone{border:1px dashed #496078;border-radius:13px;padding:22px;text-align:center;background:#0a1320}.dropzone input{max-width:100%;font-size:12px}
+.mediaitem{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-top:1px solid #29384d}.mediaitem:first-child{border-top:0}.mediaitem strong{display:block;font-size:12px;overflow-wrap:anywhere}.mediaitem small{color:var(--muted);font-size:11px}
+.splitform{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.full{grid-column:1/-1}
+.divider{height:1px;background:var(--line);margin:17px 0}
+#login{max-width:440px;margin:8vh auto;padding:30px}.loginwrap{min-height:75vh;display:grid;place-items:center}
+.loginbrand{display:flex;align-items:center;gap:12px;margin-bottom:23px}.loginbrand .brandmark{width:46px;height:46px}
+.footer{color:#64738a;font-size:11px;text-align:center;padding:30px 0 5px}
+.mobilehead{display:none}
+@media(max-width:1050px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}}
+@media(max-width:760px){.shell{display:block}.sidebar{position:sticky;height:auto;padding:10px 13px;border-right:0;border-bottom:1px solid var(--line)}.brand{padding:0 4px 9px}.brandmark{width:33px;height:33px}.navlabel,.sidebottom{display:none}.nav{display:flex;overflow-x:auto;gap:5px;padding-bottom:2px}.nav button{width:auto;white-space:nowrap;padding:8px 10px;font-size:11px}.nav .ico{width:auto}.main{padding:21px 15px 45px}.topbar{margin-bottom:22px}.topactions .livepill{display:none}.pagehead{align-items:flex-start;flex-direction:column}.three{grid-template-columns:1fr}.card{padding:16px}.stats{gap:10px}.statvalue{font-size:24px}}
+@media(max-width:430px){.stats{grid-template-columns:1fr 1fr}.splitform{grid-template-columns:1fr}.full{grid-column:auto}.toolbar .btn{flex:1}}
 
-<div class="card">
-<h2>Dashboard</h2>
-<p id="who" class="status">Connected</p>
-<button id="refresh" class="secondary">Refresh data</button>
-<button id="out" class="secondary">Sign out</button>
-<p id="globalMsg" class="status"></p>
+/* ── AJ designx visual refinement ───────────────────────────────────── */
+.hidden{display:none!important}
+:root{
+  --bg:#070b13;--panel:#101827;--panel2:#152236;--line:#26364d;
+  --mint:#8af0d0;--mint2:#c0ffe9;--blue:#91b8ff;
+}
+body{
+  background:
+    radial-gradient(ellipse at 12% 0%,rgba(73,174,151,.15),transparent 34%),
+    radial-gradient(ellipse at 92% 8%,rgba(112,105,220,.16),transparent 30%),
+    linear-gradient(145deg,#070b13,#0a1020 52%,#080d18);
+}
+.sidebar{background:rgba(8,14,25,.88);border-right-color:rgba(130,160,195,.15)}
+.brandmark{box-shadow:0 0 0 5px rgba(121,227,196,.07),0 12px 32px rgba(83,185,157,.2)}
+.nav button{position:relative;overflow:hidden}
+.nav button.active{box-shadow:inset 3px 0 0 var(--mint),0 8px 24px rgba(0,0,0,.12)}
+.nav button.active:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(121,227,196,.08),transparent);pointer-events:none}
+.main{padding-top:34px}
+.topbar{padding:12px 15px;border:1px solid rgba(130,160,195,.13);border-radius:15px;background:rgba(13,22,36,.62);backdrop-filter:blur(16px)}
+.card{
+  background:linear-gradient(145deg,rgba(21,33,51,.94),rgba(12,20,33,.96));
+  border-color:rgba(137,164,198,.18);
+  box-shadow:0 18px 55px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.025);
+  transition:border-color .2s,transform .2s,box-shadow .2s;
+}
+.card:hover{border-color:rgba(138,240,208,.28)}
+.stat{min-height:145px}
+.statvalue{letter-spacing:-.055em}
+.statnote{display:flex;align-items:center;gap:6px}
+.statnote:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--mint);box-shadow:0 0 12px rgba(138,240,208,.7)}
+.hero{
+  position:relative;overflow:hidden;
+  background:linear-gradient(112deg,rgba(20,55,57,.98),rgba(19,31,52,.98) 58%,rgba(37,31,68,.98));
+  border-color:rgba(138,240,208,.28);
+}
+.hero:after{
+  content:"AJ";position:absolute;right:5%;top:50%;transform:translateY(-50%);
+  font:800 clamp(100px,17vw,220px)/1 Manrope;color:rgba(190,255,235,.045);
+  letter-spacing:-.1em;pointer-events:none;
+}
+.hero>*{position:relative;z-index:1}
+h1{letter-spacing:-.055em}
+.sectionhead{align-items:flex-start}
+.badge{background:rgba(130,170,255,.09);border-color:rgba(130,170,255,.2)}
+.btn{min-height:39px}
+.btn.primary{background:linear-gradient(135deg,#b8ffe7,#70d7b8);box-shadow:0 8px 25px rgba(91,206,170,.2)}
+.btn.ghost{background:rgba(255,255,255,.035);border-color:rgba(145,170,205,.2)}
+input:not([type=checkbox]):not([type=file]),textarea,select{
+  background:rgba(5,12,22,.72);border-color:rgba(145,170,205,.23)
+}
+#login.loginwrap{
+  max-width:470px;min-height:0;margin:7vh auto;padding:0;
+  display:grid;place-items:center;border-radius:25px;overflow:hidden;
+  background:linear-gradient(145deg,rgba(22,39,55,.97),rgba(10,17,30,.98));
+  border:1px solid rgba(138,240,208,.25);
+  box-shadow:0 30px 100px rgba(0,0,0,.45),0 0 70px rgba(87,190,161,.08);
+}
+#login>div{padding:36px}
+.loginbrand{margin-bottom:25px}
+.loginbrand .brandmark{width:54px;height:54px;border-radius:17px;font-size:18px}
+#login .subtitle{line-height:1.7}
+#login label{margin-top:24px}
+#login input{height:49px}
+#login .btn.primary{height:48px;font-size:13px}
+#login .divider{margin:22px 0}
+.entry{padding:17px 0}
+.mediaitem{padding:15px 0}
+.footer{opacity:.7}
+@media(max-width:760px){
+ .main{padding-top:18px}
+ .topbar{padding:10px 12px}
+ #login{margin:5vh auto}
+ #login>div{padding:25px}
+}
+
+
+.attachment-panel{margin-top:16px;padding:16px;border:1px dashed #3b4c65;border-radius:14px;background:rgba(11,19,32,.48)}
+.attachment-panel h3{font-size:13px;margin:0 0 5px}.attachment-panel p{font-size:11px;color:var(--muted);margin:0 0 12px;line-height:1.55}
+.filepick{display:block;width:100%;padding:13px;border:1px solid var(--line);border-radius:10px;background:#101a2a;color:var(--text);font-size:12px}
+.filechips{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}
+.filechip{display:flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:#172337;font-size:11px;max-width:100%;overflow-wrap:anywhere}
+.filechip button{border:0;background:transparent;color:#ff9a9a;cursor:pointer;font-size:14px}
+.filehint{font-size:10px;color:var(--muted);margin-top:8px}
+
+
+/* Reference dashboard color grade: black surfaces + warm muted copper accents */
+:root{
+  --bg:#100e0d;--panel:#151210;--card:#171412;--surface:#1b1715;
+  --line:#342824;--border:#3a2c27;--text:#f4efec;--muted:#a99b94;
+  --accent:#bd8d79;--accent2:#d1a18d;--success:#6cae91;
+  --shadow:0 14px 38px rgba(0,0,0,.34);
+}
+html,body{background:#100e0d!important;color:#f4efec}
+body{background:radial-gradient(ellipse at 80% -15%,rgba(151,103,82,.12),transparent 38%),#100e0d!important}
+.sidebar,.side,.nav,.shell aside{background:#090909!important;border-color:#302622!important}
+.card,.panel,.stat,.widget,.modal,.loginwrap{background:#141210!important;border:1px solid #332722!important;box-shadow:0 8px 24px rgba(0,0,0,.22)}
+button.primary,.btn.primary,.nav a.active,.nav button.active,.page-nav .active{background:#bd8d79!important;color:#17110f!important;border-color:#bd8d79!important}
+button,.btn{transition:background .18s ease,border-color .18s ease,transform .18s ease}
+.btn:not(.primary),button:not(.primary){border-color:#44332c}
+input,textarea,select{background:#0e0d0c!important;color:#f4efec!important;border-color:#44332c!important}
+input:focus,textarea:focus,select:focus{outline:1px solid #bd8d79!important;border-color:#bd8d79!important}
+.badge,.pill,.tag{background:rgba(189,141,121,.13)!important;color:#d7aa96!important;border-color:#65483c!important}
+a{color:#d1a18d}
+hr,.divider{border-color:#342824!important}
+.mediaitem,.entry,.filechip,.attachment-panel,.dropzone{background:#100e0d!important;border-color:#3a2c27!important}
+.pagehead h1,.sectionhead h2,.card h2{color:#f4efec}
+
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar">
+  <div class="brand"><div class="brandmark">AJ</div><div><strong>AJ designx</strong><small>Portfolio studio</small></div></div>
+  <div class="navlabel">Workspace</div>
+  <nav class="nav" id="mainNav">
+    <button class="active" data-page="overview"><span class="ico">⌂</span>Overview</button>
+    <button data-page="projects"><span class="ico">▧</span>Projects</button>
+    <button data-page="posts"><span class="ico">✎</span>Posts</button>
+    <button data-page="media"><span class="ico">▤</span>Media library</button>
+    <button data-page="comments"><span class="ico">◎</span>Comments</button>
+  </nav>
+  <div class="navlabel">Portfolio sections</div>
+  <nav class="nav">
+    <button data-page="about"><span class="ico">◈</span>About</button>
+    <button data-page="experience"><span class="ico">▥</span>Experience</button>
+    <button data-page="certificates"><span class="ico">✧</span>Certificates</button>
+    <button data-page="skills"><span class="ico">◇</span>Skills</button>
+    <button data-page="contact"><span class="ico">✉</span>Contact</button>
+  </nav>
+  <div class="navlabel">Insights & system</div>
+  <nav class="nav">
+    <button data-page="analytics"><span class="ico">⌁</span>Analytics</button>
+    <button data-page="settings"><span class="ico">⚙</span>Settings</button>
+  </nav>
+  <div class="sidebottom"><div class="profilemini"><div class="avatar">AJ</div><div><b>Abid Jamakhane</b><small>Administrator</small></div></div></div>
+</aside>
+
+<main class="main">
+  <div class="topbar"><div class="crumb">AJ designx <span class="muted">/</span> <b id="crumbName">Overview</b></div><div class="topactions"><span class="livepill">● PRIVATE ADMIN</span><a class="btn ghost" href="../" target="_blank" rel="noopener">↗ View website</a></div></div>
+
+  <section id="login" class="card loginwrap hidden">
+    <div style="width:100%">
+      <div class="loginbrand"><div class="brandmark">AJ</div><div><h2 style="font-size:21px;margin:0">Welcome back</h2><small class="muted">AJ designx · Admin access</small></div></div>
+      <p class="subtitle">Sign in using your Cloudflare admin password to manage your portfolio.</p>
+      <label for="password">Admin password</label>
+      <input id="password" type="password" placeholder="Enter admin password" autocomplete="current-password">
+      <button class="btn primary" id="loginBtn" style="width:100%;margin-top:17px">Sign in to dashboard <span>→</span></button>
+      <p id="loginMsg" class="status"></p>
+      <div class="divider"></div><p class="muted" style="font-size:11px;margin:0">Protected workspace · Your session is private to this browser.</p>
+    </div>
+  </section>
+
+  <section id="dash" class="hidden">
+    <section class="page active" id="page-overview">
+      <div class="hero card">
+        <div class="eyebrow">Your creative control room</div><h1>Good to see you, Abid.</h1>
+        <p>Manage your portfolio presence, publish your work and keep your content organised from one workspace.</p>
+        <div class="toolbar"><button class="btn primary" onclick="goPage('projects')">Manage projects →</button><button class="btn ghost" onclick="goPage('media')">Open media library</button></div>
+      </div>
+      <div class="grid stats">
+        <div class="card stat"><div class="statlabel">Projects loaded</div><div class="statvalue" id="projectCount">—</div><div class="statnote">From your admin API</div></div>
+        <div class="card stat"><div class="statlabel">Posts loaded</div><div class="statvalue" id="postCount">—</div><div class="statnote">Your updates & articles</div></div>
+        <div class="card stat"><div class="statlabel">Media assets</div><div class="statvalue" id="mediaCount">—</div><div class="statnote">Google Drive library</div></div>
+        <div class="card stat"><div class="statlabel">Visitor comments</div><div class="statvalue" id="commentCount">—</div><div class="statnote">Review and moderate</div></div>
+      </div>
+      <div class="grid two">
+        <div class="card"><div class="sectionhead"><div><h2>Quick actions</h2><p>Jump straight into your workspace.</p></div><span class="badge">Workspace</span></div>
+          <div class="grid three">
+            <button class="btn ghost" onclick="goPage('projects')">＋ New project</button>
+            <button class="btn ghost" onclick="goPage('posts')">＋ Create post</button>
+            <button class="btn ghost" onclick="goPage('media')">↑ Upload media</button>
+          </div>
+        </div>
+        <div class="card"><div class="sectionhead"><div><h2>Connection status</h2><p>Live API connectivity</p></div><span class="badge">Cloudflare</span></div><p id="who" class="status">Signed in</p><p class="muted" style="font-size:12px">Content is loaded from your existing Cloudflare Worker and D1 database. Media uploads are stored in your Google Drive.</p><div class="toolbar"><button id="refresh" class="btn ghost">↻ Refresh data</button><button id="out" class="btn danger">Sign out</button></div><p id="globalMsg" class="status"></p></div>
+      </div>
+    </section>
+
+    <section class="page" id="page-projects">
+      <div class="pagehead"><div><h1>Projects</h1><p class="subtitle">Showcase the work you have built and the technologies behind it.</p></div><span class="badge">Portfolio content</span></div>
+      <div class="card">
+        <div class="sectionhead"><div><h2 id="projectFormTitle">Create a project</h2><p>Fields and API routes remain connected to your existing backend.</p></div></div>
+        <input id="pid" type="hidden">
+        <div class="splitform">
+          <div class="full"><label>Project title</label><input id="ptitle" placeholder="Project title"></div>
+          <div class="full"><label>Description</label><textarea id="pdesc" placeholder="Describe the project, your contribution and its impact..."></textarea></div>
+          <div><label>Technologies</label><input id="ptags" placeholder="Flutter, Firebase, Dart"></div>
+          <div><label>Project URL</label><input id="plink" placeholder="https://example.com"></div>
+          <div class="full"><label>Cover image URL (optional)</label><input id="pimage" placeholder="https://example.com/image.png"></div>
+        </div>
+        <div class="attachment-panel">
+          <h3>Project files & gallery</h3>
+          <p>Add multiple images, videos, PDFs, Word files or Excel spreadsheets to this project. Selected files are shown here as a preview.</p>
+          <input class="filepick" id="projectFiles" type="file" multiple accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.csv,.ppt,.pptx,.txt">
+          <div class="filechips" id="projectFileList"><span class="filehint">No files selected yet.</span></div>
+          <div class="filehint">Existing media uploader currently supports selected image/video/document formats up to 8 MB per file. Project-to-file linking needs a matching backend field.</div>
+        </div>
+        <div class="checkrow"><input id="ppub" type="checkbox" checked><label for="ppub">Publish project on the public portfolio</label></div>
+        <div class="toolbar"><button id="psave" class="btn primary">Save project</button><button id="pclear" class="btn ghost">Clear form</button></div><p id="projectMsg" class="status"></p>
+      </div>
+      <div class="card"><div class="sectionhead"><div><h2>Your projects</h2><p>Edit or remove existing entries.</p></div><span class="badge">Live data</span></div><div id="plist"></div></div>
+    </section>
+
+    <section class="page" id="page-posts">
+      <div class="pagehead"><div><h1>Posts & updates</h1><p class="subtitle">Publish announcements, articles, learning notes and personal updates.</p></div><span class="badge">Publishing</span></div>
+      <div class="card"><div class="sectionhead"><div><h2 id="postFormTitle">Write a post</h2><p>Drafts stay unpublished; published posts can appear on the public site.</p></div></div>
+        <input id="postid" type="hidden"><label>Post title</label><input id="title" placeholder="Give your post a title"><label>Content</label><textarea id="postContent" placeholder="Write your post..."></textarea>
+        <div class="attachment-panel">
+          <h3>Post attachments</h3>
+          <p>Attach images, videos, PDFs, Word documents, Excel files or other presentation assets to your post.</p>
+          <input class="filepick" id="postFiles" type="file" multiple accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.csv,.ppt,.pptx,.txt">
+          <div class="filechips" id="postFileList"><span class="filehint">No files selected yet.</span></div>
+          <div class="filehint">File selection preview only in this dashboard mock-up. Persistent post attachments require backend support.</div>
+        </div>
+        <div class="checkrow"><input id="published" type="checkbox"><label for="published">Publish this post</label></div>
+        <div class="toolbar"><button id="postsave" class="btn primary">Save post</button><button id="postclear" class="btn ghost">Clear form</button></div><p id="postMsg" class="status"></p>
+      </div>
+      <div class="card"><div class="sectionhead"><div><h2>All posts</h2><p>Manage your saved posts and publication state.</p></div></div><div id="postlist"></div></div>
+    </section>
+
+    <section class="page" id="page-media">
+      <div class="pagehead"><div><h1>Media library</h1><p class="subtitle">A central place for portfolio assets stored in your Google Drive.</p></div><span class="badge">Google Drive connected</span></div>
+      <div class="grid two">
+        <div class="card"><div class="sectionhead"><div><h2>Upload new media</h2><p>Private by default. Publish controls can be added without changing storage.</p></div></div>
+          <label>Media title</label><input id="mediaTitle" type="text" placeholder="e.g. Portfolio hero image">
+          <label>Description</label><textarea id="mediaDescription" rows="3" placeholder="Describe this file and where it is used in your portfolio..."></textarea>
+          <label>File category</label><select id="mediaCategory"><option value="profile">Profile</option><option value="project">Project</option><option value="experience">Experience</option><option value="certificate">Certificate</option><option value="other">Other</option></select>
+          <label>Select file · maximum 8 MB</label><div class="dropzone"><input id="mediaFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,application/pdf,text/plain,.doc,.docx,.xls,.xlsx,.csv,.ppt,.pptx"></div>
+          <div class="toolbar" style="margin-top:14px"><button id="mediaUpload" class="btn primary">↑ Upload to Google Drive</button><button id="mediaRefresh" class="btn ghost">↻ Refresh</button></div><p id="mediaMsg" class="status"></p>
+        </div>
+        <div class="card"><h2>Storage notes</h2><p class="muted" style="font-size:12px">Files are uploaded through your Cloudflare Worker to the Apps Script storage bridge and saved in your Google Drive folder.</p><div class="divider"></div><div class="mediaitem"><div><strong>Images</strong><small>JPEG, PNG, WEBP, GIF</small></div><span class="badge">Supported</span></div><div class="mediaitem"><div><strong>Documents</strong><small>PDF, TXT, DOCX</small></div><span class="badge">Supported</span></div><div class="mediaitem"><div><strong>Videos</strong><small>MP4, WEBM</small></div><span class="badge">Supported</span></div><p class="muted" style="font-size:11px">The current upload endpoint enforces an 8 MB maximum per file.</p></div>
+      </div>
+      <div class="card" style="margin-top:16px"><div class="sectionhead"><div><h2>All uploaded files</h2><p>Media metadata returned by your existing admin API.</p></div><span class="badge" id="mediaTotal">0 files</span></div><div id="mediaList"></div></div>
+    </section>
+
+    <section class="page" id="page-comments">
+      <div class="pagehead"><div><h1>Visitor comments</h1><p class="subtitle">Review incoming messages and moderate what appears publicly.</p></div><span class="badge">Moderation</span></div>
+      <div class="card"><div class="sectionhead"><div><h2>Comment inbox</h2><p>Approve, reject or return comments to pending.</p></div></div><p id="commentMsg" class="status"></p><div id="comments"></div></div>
+    </section>
+
+    <section class="page" id="page-about">
+      <div class="pagehead"><div><h1>Portfolio & About</h1><p class="subtitle">Manage the content and media that represent you across your portfolio.</p></div><span class="badge">Portfolio assets</span></div>
+      <div class="card">
+        <h2>Profile content</h2>
+        <label>Display name</label><input placeholder="Your name" value="Abid Jamakhane">
+        <label>Short introduction</label><textarea placeholder="Write a short professional introduction..."></textarea>
+        <div class="attachment-panel">
+          <h3>Portfolio media & documents</h3>
+          <p>Choose a profile photo, banner, project showcase images, demo videos, PDF portfolio, spreadsheets, presentations or other supporting files.</p>
+          <input class="filepick" id="portfolioFiles" type="file" multiple accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.csv,.ppt,.pptx,.txt">
+          <div class="filechips" id="portfolioFileList"><span class="filehint">No files selected yet.</span></div>
+          <div class="filehint">This is a UI preview. The current backend has a general Media Library upload route, but no About/portfolio attachment association endpoint.</div>
+        </div>
+        <div class="toolbar"><button class="btn ghost" onclick="goPage('media')">Open Media Library →</button></div>
+      </div>
+    </section>
+    <section class="page" id="page-experience"><div class="pagehead"><div><h1>Experience</h1><p class="subtitle">Roles, organisations and career highlights.</p></div><span class="badge">Planned module</span></div><div class="card"><h2>Experience management</h2><p class="muted">The UI section is ready for the next backend integration. No unconnected save action is shown.</p></div></section>
+    <section class="page" id="page-certificates"><div class="pagehead"><div><h1>Certificates</h1><p class="subtitle">Credentials, awards and learning achievements.</p></div><span class="badge">Planned module</span></div><div class="card"><h2>Certificate management</h2><p class="muted">Certificate records and galleries need their own D1/API integration. Uploading files to Media Library is already connected.</p></div></section>
+    <section class="page" id="page-skills"><div class="pagehead"><div><h1>Skills</h1><p class="subtitle">Organise technical and professional capabilities.</p></div><span class="badge">Planned module</span></div><div class="card"><h2>Skills management</h2><p class="muted">This module awaits a dedicated skills endpoint. No fake save controls are provided.</p></div></section>
+    <section class="page" id="page-contact"><div class="pagehead"><div><h1>Contact</h1><p class="subtitle">Manage contact details and social destinations.</p></div><span class="badge">Planned module</span></div><div class="card"><h2>Contact management</h2><p class="muted">Contact and social-link editing needs a dedicated backend endpoint before changes can safely be saved.</p></div></section>
+    <section class="page" id="page-analytics"><div class="pagehead"><div><h1>Analytics</h1><p class="subtitle">Understand how visitors discover and explore your portfolio.</p></div><span class="badge">Backend required</span></div><div class="card"><h2>Visitor analytics</h2><p class="muted">The current Worker endpoints do not yet provide page-view tracking or analytics summaries. This area is reserved for real visitor counts, unique visitors, date filters and popular sections once tracking is added.</p></div></section>
+    <section class="page" id="page-settings"><div class="pagehead"><div><h1>Settings</h1><p class="subtitle">Workspace and connection information.</p></div><span class="badge">System</span></div><div class="card"><h2>Connected services</h2><div class="mediaitem"><div><strong>Cloudflare Worker</strong><small>abid-portfolio-api</small></div><span class="badge">Configured</span></div><div class="mediaitem"><div><strong>D1 database</strong><small>Portfolio content database</small></div><span class="badge">Connected</span></div><div class="mediaitem"><div><strong>Google Drive</strong><small>Apps Script storage bridge</small></div><span class="badge">Connected</span></div><p class="muted" style="font-size:11px">Do not place passwords, tokens or secret values in this page.</p></div></section>
+  </section>
+  <div class="footer">AJ designx · Private portfolio administration</div>
+</main>
 </div>
 
-<!-- MEDIA MANAGER -->
-<div class="card">
-  <h2>Media Manager</h2>
-  <p class="muted">
-    Upload images, PDFs and videos to your Google Drive.
-    Maximum file size: 8 MB.
-  </p>
-
-  <label>File category</label>
-  <select id="mediaCategory">
-    <option value="profile">Profile</option>
-    <option value="project">Project</option>
-    <option value="experience">Experience</option>
-    <option value="certificate">Certificate</option>
-    <option value="other">Other</option>
-  </select>
-
-  <label>Select file</label>
-  <input
-    id="mediaFile"
-    type="file"
-    accept="image/jpeg,image/png,image/webp,image/gif,application/pdf,video/mp4,video/webm,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-  >
-
-  <button id="mediaUpload">Upload to Google Drive</button>
-  <button id="mediaRefresh" class="secondary">Refresh media</button>
-
-  <p id="mediaMsg" class="status"></p>
-  <div id="mediaList"></div>
-</div>
-
-<!-- PROJECTS -->
-<div class="card">
-<h2>Projects</h2>
-
-<input id="pid" type="hidden">
-
-<label>Project title</label>
-<input id="ptitle" placeholder="Project title">
-
-<label>Description</label>
-<textarea id="pdesc" placeholder="Project description"></textarea>
-
-<label>Technologies (comma separated)</label>
-<input id="ptags" placeholder="Flutter, Firebase, Dart">
-
-<label>Image URL (optional)</label>
-<input id="pimage" placeholder="https://example.com/image.png">
-
-<label>Project URL (optional)</label>
-<input id="plink" placeholder="https://example.com">
-
-<label>
-<input id="ppub" type="checkbox" checked style="width:auto">
-Publish project
-</label>
-
-<button id="psave">Save project</button>
-<button id="pclear" class="secondary">Clear</button>
-
-<p id="projectMsg" class="status"></p>
-<div id="plist"></div>
-</div>
-
-<!-- POSTS -->
-<div class="card">
-<h2>Posts / Updates</h2>
-
-<input id="postid" type="hidden">
-
-<label>Post title</label>
-<input id="title" placeholder="Post title">
-
-<label>Content</label>
-<textarea id="postContent" placeholder="Write your post..."></textarea>
-
-<label>
-<input id="published" type="checkbox" style="width:auto">
-Publish post
-</label>
-
-<button id="postsave">Save post</button>
-<button id="postclear" class="secondary">Clear</button>
-
-<p id="postMsg" class="status"></p>
-<div id="postlist"></div>
-</div>
-
-<!-- COMMENTS -->
-<div class="card">
-<h2>Visitor Comments</h2>
-<p class="muted">Review comments and approve or reject them.</p>
-
-<p id="commentMsg" class="status"></p>
-<div id="comments"></div>
-</div>
-
-</section><p class="muted">Portfolio administration powered by Cloudflare Workers and D1.</p></main><script>
-const API = "https://abid-portfolio-api.abidjamkhane8.workers.dev";
-
+<script>
+const API = "https://abid-portfolio-api.abidjamakhane8.workers.dev";
 const $ = id => document.getElementById(id);
-
 let token = sessionStorage.getItem("portfolio_admin_token") || "";
 
-function say(id, message, error = false) {
-  $(id).textContent = message;
-  $(id).className = error ? "error" : "status";
+function say(id, message, error=false) {
+  const el = $(id);
+  if (!el) return;
+  el.textContent = message;
+  el.className = error ? "error" : "status";
 }
-
-async function api(path, options = {}) {
+async function api(path, options={}) {
   const headers = {
-    "Content-Type": "application/json",
-    ...(token ? { Authorization: "Bearer " + token } : {}),
+    "Content-Type":"application/json",
+    ...(token ? {Authorization:"Bearer "+token} : {}),
     ...(options.headers || {})
   };
-
-  const response = await fetch(API + path, {
-    ...options,
-    headers
-  });
-
-  const result = await response.json().catch(() => ({
-    ok: false,
-    error: "Invalid server response."
-  }));
-
+  const response = await fetch(API + path, {...options, headers});
+  const result = await response.json().catch(()=>({ok:false,error:"Invalid server response."}));
   if (!response.ok || result.ok === false) {
     if (response.status === 401) {
-      logout(false);
+      token = "";
+      sessionStorage.removeItem("portfolio_admin_token");
+      window.location.replace("login.html");
       throw new Error("Your session expired. Please sign in again.");
     }
-
-    throw new Error(
-  [result.error, result.details]
-    .filter(Boolean)
-    .join(" — ") || "Request failed."
-);
+    throw new Error([result.error,result.details].filter(Boolean).join(" — ") || "Request failed.");
   }
-
   return result;
 }
-
-
+function goPage(name) {
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  const target=$("page-"+name);
+  if(target) target.classList.add("active");
+  document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
+  const btn=document.querySelector('[data-page="'+name+'"]');
+  $("crumbName").textContent=btn ? btn.textContent.trim() : name;
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>goPage(b.dataset.page)));
+function showDashboard() {
+  $("login").classList.add("hidden");
+  $("dash").classList.remove("hidden");
+  $("who").textContent="Authenticated admin session";
+}
 function logout() {
- token = "";
- sessionStorage.removeItem("portfolio_admin_token");
- window.location.replace("login.html");
+  token="";
+  sessionStorage.removeItem("portfolio_admin_token");
+  window.location.replace("login.html");
 }
-
-
-function clearProject() {
-  ["pid","ptitle","pdesc","ptags","pimage","plink"]
-    .forEach(id => $(id).value = "");
-
-  $("ppub").checked = true;
-  say("projectMsg", "");
-}
-
-function clearPost() {
-  ["postid","title","postContent"]
-    .forEach(id => $(id).value = "");
-
-  $("published").checked = false;
-  say("postMsg", "");
-}
-
-function makeEntry(container, title, details) {
-  const div = document.createElement("div");
-  div.className = "entry";
-
-  const heading = document.createElement("b");
-  heading.textContent = title;
-
+function makeEntry(container,title,details) {
+  const div=document.createElement("div"); div.className="entry";
+  const heading=document.createElement("b"); heading.textContent=title || "Untitled";
   div.appendChild(heading);
-
-  if (details) {
-    const paragraph = document.createElement("p");
-    paragraph.textContent = details;
-    div.appendChild(paragraph);
-  }
-
-  container.appendChild(div);
-  return div;
+  if(details){const p=document.createElement("p");p.textContent=details;div.appendChild(p);}
+  container.appendChild(div); return div;
 }
-
-function makeButton(parent, label, action, style = "secondary") {
-  const button = document.createElement("button");
-  button.textContent = label;
-  button.className = style;
-  button.onclick = action;
-  parent.appendChild(button);
-  return button;
+function makeButton(parent,label,action,style="ghost") {
+  const b=document.createElement("button"); b.type="button"; b.textContent=label;
+  b.className="btn "+style; b.onclick=action; parent.appendChild(b); return b;
 }
-
-// PROJECTS
-
+function clearProject() {
+  ["pid","ptitle","pdesc","ptags","pimage","plink"].forEach(id=>$(id).value="");
+  $("ppub").checked=true; say("projectMsg",""); $("projectFormTitle").textContent="Create a project";
+}
+function clearPost() {
+  ["postid","title","postContent"].forEach(id=>$(id).value="");
+  $("published").checked=false; say("postMsg",""); $("postFormTitle").textContent="Write a post";
+}
 async function projects() {
-  const container = $("plist");
-  container.textContent = "Loading projects...";
-
+  const c=$("plist"); c.textContent="Loading projects...";
   try {
-    const result = await api("/api/admin/projects");
-
-    container.replaceChildren();
-
-    (result.items || []).forEach(project => {
-      const div = makeEntry(
-        container,
-        project.title,
-        project.description || "No description"
-      );
-
-      const info = document.createElement("p");
-      info.className = "muted";
-      info.textContent =
-        "Status: " + (project.published ? "Published" : "Draft");
-
-      div.appendChild(info);
-
-      makeButton(div, "Edit", () => {
-        $("pid").value = project.id;
-        $("ptitle").value = project.title || "";
-        $("pdesc").value = project.description || "";
-        $("ptags").value = project.technologies || "";
-        $("pimage").value = project.image_url || "";
-        $("plink").value = project.project_url || "";
-        $("ppub").checked = !!project.published;
-
-        window.scrollTo({ top: 0, behavior: "smooth" });
+    const r=await api("/api/admin/projects"); c.replaceChildren();
+    const items=r.items||[]; $("projectCount").textContent=items.length;
+    items.forEach(project=>{
+      const d=makeEntry(c,project.title,project.description||"No description");
+      const info=document.createElement("p"); info.textContent="Status: "+(project.published?"Published":"Draft"); d.appendChild(info);
+      makeButton(d,"Edit",()=>{
+        $("pid").value=project.id; $("ptitle").value=project.title||""; $("pdesc").value=project.description||"";
+        $("ptags").value=project.technologies||""; $("pimage").value=project.image_url||"";
+        $("plink").value=project.project_url||""; $("ppub").checked=!!project.published;
+        $("projectFormTitle").textContent="Edit project"; window.scrollTo({top:0,behavior:"smooth"});
       });
-
-      makeButton(div, "Delete", async () => {
-        if (!confirm("Delete this project?")) return;
-
-        try {
-          await api("/api/admin/projects/" + encodeURIComponent(project.id), {
-            method: "DELETE"
-          });
-
-          say("projectMsg", "Project deleted.");
-          await projects();
-
-        } catch (error) {
-          say("projectMsg", error.message, true);
-        }
-      }, "danger");
+      makeButton(d,"Delete",async()=>{
+        if(!confirm("Delete this project?"))return;
+        try{await api("/api/admin/projects/"+encodeURIComponent(project.id),{method:"DELETE"});say("projectMsg","Project deleted.");await projects();}
+        catch(e){say("projectMsg",e.message,true);}
+      },"danger");
     });
-
-    if (!result.items?.length) {
-      container.textContent = "No projects found.";
-    }
-
-  } catch (error) {
-    container.textContent = error.message;
-  }
+    if(!items.length)c.innerHTML='<div class="empty">No projects found yet.</div>';
+  } catch(e){c.textContent=e.message;}
 }
-
 async function saveProject() {
-  const id = $("pid").value;
-
-  const project = {
-    title: $("ptitle").value.trim(),
-    description: $("pdesc").value.trim(),
-    technologies: $("ptags").value.trim(),
-    image_url: $("pimage").value.trim(),
-    project_url: $("plink").value.trim(),
-    published: $("ppub").checked
-  };
-
-  if (!project.title) {
-    return say("projectMsg", "Enter a project title.", true);
-  }
-
-  try {
-    if (id) {
-      await api("/api/admin/projects/" + encodeURIComponent(id), {
-        method: "PUT",
-        body: JSON.stringify(project)
-      });
-    } else {
-      await api("/api/admin/projects", {
-        method: "POST",
-        body: JSON.stringify(project)
-      });
-    }
-
-    clearProject();
-    say("projectMsg", "Project saved successfully.");
-    await projects();
-
-  } catch (error) {
-    say("projectMsg", error.message, true);
-  }
+  const id=$("pid").value;
+  const project={title:$("ptitle").value.trim(),description:$("pdesc").value.trim(),technologies:$("ptags").value.trim(),image_url:$("pimage").value.trim(),project_url:$("plink").value.trim(),published:$("ppub").checked};
+  if(!project.title)return say("projectMsg","Enter a project title.",true);
+  try{
+    if(id)await api("/api/admin/projects/"+encodeURIComponent(id),{method:"PUT",body:JSON.stringify(project)});
+    else await api("/api/admin/projects",{method:"POST",body:JSON.stringify(project)});
+    clearProject();say("projectMsg","Project saved successfully.");await projects();
+  }catch(e){say("projectMsg",e.message,true);}
 }
-
-// POSTS
-
 async function posts() {
-  const container = $("postlist");
-  container.textContent = "Loading posts...";
-
+  const c=$("postlist"); c.textContent="Loading posts...";
   try {
-    const result = await api("/api/admin/posts");
-
-    container.replaceChildren();
-
-    (result.items || []).forEach(post => {
-      const div = makeEntry(
-        container,
-        post.title,
-        post.content || "No content"
-      );
-
-      const info = document.createElement("p");
-      info.className = "muted";
-      info.textContent = "Status: " + post.status;
-
-      div.appendChild(info);
-
-      makeButton(div, "Edit", () => {
-        $("postid").value = post.id;
-        $("title").value = post.title || "";
-        $("postContent").value = post.content || "";
-        $("published").checked = post.status === "published";
-
-        window.scrollTo({ top: 0, behavior: "smooth" });
+    const r=await api("/api/admin/posts"); c.replaceChildren();
+    const items=r.items||[]; $("postCount").textContent=items.length;
+    items.forEach(post=>{
+      const d=makeEntry(c,post.title,post.content||"No content");
+      const info=document.createElement("p");info.textContent="Status: "+post.status;d.appendChild(info);
+      makeButton(d,"Edit",()=>{
+        $("postid").value=post.id;$("title").value=post.title||"";$("postContent").value=post.content||"";
+        $("published").checked=post.status==="published";$("postFormTitle").textContent="Edit post";
+        window.scrollTo({top:0,behavior:"smooth"});
       });
-
-      makeButton(div, "Delete", async () => {
-        if (!confirm("Delete this post?")) return;
-
-        try {
-          await api("/api/admin/posts/" + encodeURIComponent(post.id), {
-            method: "DELETE"
-          });
-
-          say("postMsg", "Post deleted.");
-          await posts();
-
-        } catch (error) {
-          say("postMsg", error.message, true);
-        }
-      }, "danger");
+      makeButton(d,"Delete",async()=>{
+        if(!confirm("Delete this post?"))return;
+        try{await api("/api/admin/posts/"+encodeURIComponent(post.id),{method:"DELETE"});say("postMsg","Post deleted.");await posts();}
+        catch(e){say("postMsg",e.message,true);}
+      },"danger");
     });
-
-    if (!result.items?.length) {
-      container.textContent = "No posts found.";
-    }
-
-  } catch (error) {
-    container.textContent = error.message;
-  }
+    if(!items.length)c.innerHTML='<div class="empty">No posts found yet.</div>';
+  }catch(e){c.textContent=e.message;}
 }
-
 async function savePost() {
-  const id = $("postid").value;
-
-  const post = {
-    title: $("title").value.trim(),
-    content: $("postContent").value.trim(),
-    status: $("published").checked ? "published" : "draft"
-  };
-
-  if (!post.title || !post.content) {
-    return say("postMsg", "Enter title and content.", true);
-  }
-
-  try {
-    if (id) {
-      await api("/api/admin/posts/" + encodeURIComponent(id), {
-        method: "PUT",
-        body: JSON.stringify(post)
-      });
-    } else {
-      await api("/api/admin/posts", {
-        method: "POST",
-        body: JSON.stringify(post)
-      });
-    }
-
-    clearPost();
-    say("postMsg", "Post saved successfully.");
-    await posts();
-
-  } catch (error) {
-    say("postMsg", error.message, true);
-  }
+  const id=$("postid").value;
+  const post={title:$("title").value.trim(),content:$("postContent").value.trim(),status:$("published").checked?"published":"draft"};
+  if(!post.title||!post.content)return say("postMsg","Enter title and content.",true);
+  try{
+    if(id)await api("/api/admin/posts/"+encodeURIComponent(id),{method:"PUT",body:JSON.stringify(post)});
+    else await api("/api/admin/posts",{method:"POST",body:JSON.stringify(post)});
+    clearPost();say("postMsg","Post saved successfully.");await posts();
+  }catch(e){say("postMsg",e.message,true);}
 }
-
-// COMMENTS
-
 async function comments() {
-  const container = $("comments");
-  container.textContent = "Loading comments...";
-
-  try {
-    const result = await api("/api/admin/comments");
-
-    container.replaceChildren();
-
-    (result.items || []).forEach(comment => {
-      const div = makeEntry(
-        container,
-        comment.name + " — " + comment.status,
-        comment.message
-      );
-
-      if (comment.email) {
-        const email = document.createElement("p");
-        email.className = "muted";
-        email.textContent = comment.email;
-        div.appendChild(email);
-      }
-
-      if (comment.status !== "approved") {
-        makeButton(div, "Approve", async () => {
-          await updateComment(comment.id, "approved");
-        });
-      }
-
-      if (comment.status !== "rejected") {
-        makeButton(div, "Reject", async () => {
-          await updateComment(comment.id, "rejected");
-        }, "danger");
-      }
-
-      if (comment.status !== "pending") {
-        makeButton(div, "Mark pending", async () => {
-          await updateComment(comment.id, "pending");
-        });
-      }
+  const c=$("comments");c.textContent="Loading comments...";
+  try{
+    const r=await api("/api/admin/comments");c.replaceChildren();
+    const items=r.items||[];$("commentCount").textContent=items.length;
+    items.forEach(comment=>{
+      const d=makeEntry(c,(comment.name||"Visitor")+" — "+comment.status,comment.message);
+      if(comment.email){const p=document.createElement("p");p.className="muted";p.textContent=comment.email;d.appendChild(p);}
+      if(comment.status!=="approved")makeButton(d,"Approve",()=>updateComment(comment.id,"approved"),"primary");
+      if(comment.status!=="rejected")makeButton(d,"Reject",()=>updateComment(comment.id,"rejected"),"danger");
+      if(comment.status!=="pending")makeButton(d,"Mark pending",()=>updateComment(comment.id,"pending"));
     });
-
-    if (!result.items?.length) {
-      container.textContent = "No comments found.";
-    }
-
-  } catch (error) {
-    container.textContent = error.message;
-  }
+    if(!items.length)c.innerHTML='<div class="empty">No visitor comments found.</div>';
+  }catch(e){c.textContent=e.message;}
 }
-
-async function updateComment(id, status) {
-  try {
-    await api("/api/admin/comments/" + encodeURIComponent(id), {
-      method: "PATCH",
-      body: JSON.stringify({ status })
-    });
-
-    say("commentMsg", "Comment status updated.");
-    await comments();
-
-  } catch (error) {
-    say("commentMsg", error.message, true);
-  }
+async function updateComment(id,status) {
+  try{await api("/api/admin/comments/"+encodeURIComponent(id),{method:"PATCH",body:JSON.stringify({status})});say("commentMsg","Comment status updated.");await comments();}
+  catch(e){say("commentMsg",e.message,true);}
 }
-
-// REFRESH ALL
-
-async function refreshAll() {
-  say("globalMsg", "Refreshing dashboard...");
-
-  await Promise.all([
-    projects(),
-    posts(),
-    comments(),
-    media()
-  ]);
-
-  say("globalMsg", "Dashboard refreshed.");
-}
-
-// EVENTS
-
-
-
-$("password").addEventListener("keydown", event => {
-  if (event.key === "Enter") login();
-});
-
-$("psave").onclick = saveProject;
-$("pclear").onclick = clearProject;
-
-$("postsave").onclick = savePost;
-$("postclear").onclick = clearPost;
-
-$("refresh").onclick = refreshAll;
-$("out").onclick = () => logout();
-
-// Verify saved session before loading protected dashboard data.
-(async function init() {
- if (!token) { window.location.replace("login.html"); return; }
- try { await api("/api/admin/media"); await refreshAll(); }
- catch (error) { sessionStorage.removeItem("portfolio_admin_token"); window.location.replace("login.html"); }
-})();
-
-// MEDIA MANAGER
-
 function formatFileSize(bytes) {
-  if (bytes < 1024) return bytes + " B";
-  if (bytes < 1024 * 1024) {
-    return (bytes / 1024).toFixed(1) + " KB";
-  }
-  return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+  if(bytes<1024)return bytes+" B";
+  if(bytes<1024*1024)return(bytes/1024).toFixed(1)+" KB";
+  return(bytes/(1024*1024)).toFixed(2)+" MB";
 }
-
-
 async function media() {
-  const container = $("mediaList");
-  container.textContent = "Loading media...";
-
-  try {
-    const result = await api("/api/admin/media");
-
-    container.replaceChildren();
-
-    (result.items || []).forEach(item => {
-      const div = makeEntry(
-        container,
-        item.file_name,
-        item.category + " · " +
-        formatFileSize(item.file_size || 0)
-      );
-
-      const status = document.createElement("p");
-      status.className = "muted";
-      status.textContent = item.published ? "Published" : "Private";
-      div.appendChild(status);
-
-      const button = document.createElement("button");
-      button.type = "button";
-      button.textContent = item.published ? "Unpublish" : "Publish";
-
-      button.addEventListener("click", async () => {
-        button.disabled = true;
-        button.textContent = "Updating...";
-
-        try {
-          await api(`/api/admin/media/${encodeURIComponent(item.id)}`, {
-            method: "PATCH",
-            body: JSON.stringify({
-              published: !item.published
-            })
-          });
-
-          await media();
-        } catch (error) {
-          alert(error.message);
-          button.disabled = false;
-          button.textContent = item.published ? "Unpublish" : "Publish";
-        }
-      });
-
-      div.appendChild(button);
+  const c=$("mediaList");c.textContent="Loading media...";
+  try{
+    const r=await api("/api/admin/media");c.replaceChildren();
+    const items=r.items||[];$("mediaCount").textContent=items.length;$("mediaTotal").textContent=items.length+" files";
+    items.forEach(item=>{
+      const row=document.createElement("div");row.className="mediaitem";
+      const left=document.createElement("div"),b=document.createElement("strong"),small=document.createElement("small");
+      b.textContent=item.file_name;small.textContent=(item.category||"other")+" · "+formatFileSize(item.file_size||0);left.append(b,small);
+      const right=document.createElement("span");right.className="badge";right.textContent=item.published?"Published":"Private";
+      row.append(left,right);c.appendChild(row);
     });
-
-    if (!result.items?.length) {
-      container.textContent = "No uploaded files yet.";
-    }
-  } catch (error) {
-    container.textContent = error.message;
-  }
+    if(!items.length)c.innerHTML='<div class="empty">No uploaded files yet.</div>';
+  }catch(e){c.textContent=e.message;}
 }
-
-
 async function uploadMedia() {
-  const file = $("mediaFile").files[0];
-
-  if (!file) {
-    return say("mediaMsg", "Please select a file.", true);
-  }
-
-  if (file.size > 8 * 1024 * 1024) {
-    return say("mediaMsg", "Maximum file size is 8 MB.", true);
-  }
-
-  const button = $("mediaUpload");
-  button.disabled = true;
-  say("mediaMsg", "Uploading to Google Drive...");
-
-  try {
-    const base64 = await new Promise((resolve, reject) => {
-      const reader = new FileReader();
-
-      reader.onload = () => {
-        const data = String(reader.result);
-        resolve(data.split(",")[1]);
-      };
-
-      reader.onerror = () => reject(
-        new Error("Could not read the selected file.")
-      );
-
-      reader.readAsDataURL(file);
+  const file=$("mediaFile").files[0];
+  if(!file)return say("mediaMsg","Please select a file.",true);
+  if(file.size>8*1024*1024)return say("mediaMsg","Maximum file size is 8 MB.",true);
+  const button=$("mediaUpload");button.disabled=true;say("mediaMsg","Uploading to Google Drive...");
+  try{
+    const base64=await new Promise((resolve,reject)=>{
+      const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(",")[1]);
+      reader.onerror=()=>reject(new Error("Could not read the selected file."));reader.readAsDataURL(file);
     });
-
-    await api("/api/admin/media", {
-      method: "POST",
-      body: JSON.stringify({
-        fileName: file.name,
-        mimeType: file.type,
-        category: $("mediaCategory").value,
-        base64
-      })
-    });
-
-    $("mediaFile").value = "";
-    say("mediaMsg", "File uploaded successfully.");
-    await media();
-
-  } catch (error) {
-    say("mediaMsg", error.message, true);
-  } finally {
-    button.disabled = false;
-  }
+    await api("/api/admin/media",{method:"POST",body:JSON.stringify({fileName:file.name,title:$("mediaTitle").value.trim(),description:$("mediaDescription").value.trim(),mimeType:file.type,category:$("mediaCategory").value,base64})});
+    $("mediaFile").value="";$("mediaTitle").value="";$("mediaDescription").value="";
+    say("mediaMsg","File uploaded successfully.");await media();
+  }catch(e){say("mediaMsg",e.message,true);}finally{button.disabled=false;}
 }
+async function refreshAll() {
+  say("globalMsg","Refreshing dashboard...");
+  await Promise.all([projects(),posts(),comments(),media()]);
+  say("globalMsg","Dashboard data refreshed.");
+}
+$("psave").onclick=saveProject;$("pclear").onclick=clearProject;
+$("postsave").onclick=savePost;$("postclear").onclick=clearPost;
+$("refresh").onclick=refreshAll;$("out").onclick=logout;
+$("mediaUpload").onclick=uploadMedia;$("mediaRefresh").onclick=media;
 
-$("mediaUpload").onclick = uploadMedia;
-$("mediaRefresh").onclick = media;
-</script></body></html>
+// Keep the dashboard hidden until the saved login token is verified by the Worker.
+// A missing token returns to login. A server/network problem is shown on-screen,
+// rather than silently sending a successfully signed-in user back to login.
+(async function init(){
+  if(!token){window.location.replace("login.html");return;}
+  $("dash").classList.add("hidden");
+  try{
+    await api("/api/admin/media");
+    showDashboard();
+    await refreshAll();
+  }catch(error){
+    if(!sessionStorage.getItem("portfolio_admin_token"))return;
+    showDashboard();
+    $("globalMsg").textContent="Could not load dashboard data: "+error.message;
+    $("who").textContent="Signed-in session could not be verified.";
+  }
+})();
+</script>
+
+<script>
+(function initAttachmentPreviews(){
+  const groups = [
+    ["projectFiles","projectFileList"],
+    ["postFiles","postFileList"],
+    ["portfolioFiles","portfolioFileList"]
+  ];
+  groups.forEach(([inputId,listId])=>{
+    const input=document.getElementById(inputId), list=document.getElementById(listId);
+    if(!input||!list)return;
+    let selected=[];
+    const render=()=>{
+      list.replaceChildren();
+      if(!selected.length){const hint=document.createElement("span");hint.className="filehint";hint.textContent="No files selected yet.";list.appendChild(hint);return;}
+      selected.forEach((file,index)=>{
+        const chip=document.createElement("span");chip.className="filechip";
+        const label=document.createElement("span");label.textContent=file.name+" · "+(file.size<1048576?(file.size/1024).toFixed(0)+" KB":(file.size/1048576).toFixed(1)+" MB");
+        const remove=document.createElement("button");remove.type="button";remove.setAttribute("aria-label","Remove "+file.name);remove.textContent="×";
+        remove.addEventListener("click",()=>{selected.splice(index,1);render()});
+        chip.append(label,remove);list.appendChild(chip);
+      });
+    };
+    input.addEventListener("change",()=>{
+      selected=Array.from(input.files||[]);
+      render();
+    });
+  });
+})();
+</script>
+
+</body>
+</html>
